@@ -1,12 +1,15 @@
 from __future__ import annotations
 
-from typing import Generic, TypeVar
+from typing import Generic, TypeVar, final
 
 K = TypeVar("K")
 V = TypeVar("V")
 
 
+@final
 class _Node(Generic[K, V]):
+    __slots__ = ("key", "next", "prev", "value")
+
     def __init__(self, key: K | None = None, value: V | None = None) -> None:
         self.key: K | None = key
         self.value: V | None = value
@@ -28,6 +31,9 @@ class LRUCache(Generic[K, V]):
         self.misses: int = 0
 
     def get(self, key: K) -> V | None:
+        if key is None:
+            raise ValueError("key can not be None")
+
         node = self.cache.get(key)
         if node is None:
             self.misses += 1
@@ -37,7 +43,9 @@ class LRUCache(Generic[K, V]):
         return node.value
 
     def _move_to_head(self, node: _Node[K, V]) -> None:
-        if node is self._head:
+        if node is self._head or node is self._tail:
+            raise ValueError("cannot move sentinel node")
+        if node is self._head.next:
             return
         self._remove(node)
         self._add_to_head(node)
@@ -65,6 +73,9 @@ class LRUCache(Generic[K, V]):
     def put(self, key: K, value: V) -> None:
         if self.capacity == 0:
             return
+
+        if key is None:
+            raise ValueError("key can not be None")
 
         node = self.cache.get(key)
         if node is not None:

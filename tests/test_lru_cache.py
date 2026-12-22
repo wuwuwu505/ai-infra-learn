@@ -1,13 +1,9 @@
 import random
+from collections import OrderedDict
 
 import pytest
 
 from week01.lru_cache import LRUCache
-
-
-def test_negative_capacity_raises() -> None:
-    with pytest.raises(ValueError):
-        LRUCache(-1)
 
 
 def test_basic_put_get_and_eviction() -> None:
@@ -51,35 +47,59 @@ def test_put_updates_existing_key_and_refreshes() -> None:
     assert cache.get("c") == 3
 
 
-def test_edge_capacities() -> None:
-    # 0 capacity
-    cache0: LRUCache[str, int] = LRUCache(0)
-    cache0.put("a", 1)
-    assert len(cache0) == 0
-    assert cache0.get("a") is None
+def test_single_capacity() -> None:
+    cache: LRUCache[str, int] = LRUCache(1)
+    cache.put("a", 1)
+    assert cache.get("a") == 1
+    cache.put("b", 2)
+    assert len(cache) == 1
+    assert cache.get("a") is None
+    assert cache.get("b") == 2
 
-    cache1: LRUCache[str, int] = LRUCache(1)
-    cache1.put("a", 1)
-    assert cache1.get("a") == 1
-    assert len(cache1) == 1
-    cache1.put("b", 2)
-    assert cache1.get("a") is None
-    assert cache1.get("b") == 2
-    assert len(cache1) == 1
 
-    test_negative_capacity_raises()
+def test_zero_capacity() -> None:
+    cache: LRUCache[str, int] = LRUCache(0)
+    cache.put("a", 1)
+    assert len(cache) == 0
+    assert cache.get("a") is None
+
+
+def test_negative_capacity_raises() -> None:
+    with pytest.raises(ValueError):
+        LRUCache(-1)
+
+
+def test_none_key_raise() -> None:
+    cache: LRUCache[str | None, int] = LRUCache(1)
+    with pytest.raises(ValueError):
+        cache.put(None, 1)
+    cache.put("a", 1)
+    assert cache.get("a") == 1
+    with pytest.raises(ValueError):
+        cache.get(None)
 
 
 def test_randomized_invariants() -> None:
     rng = random.Random(42)
     cache: LRUCache[int, int] = LRUCache(10)
+    ref: OrderedDict[int, int] = OrderedDict()
 
     for step in range(1000):
         key = rng.randint(0, 19)
         if rng.random() < 0.5:
             cache.put(key, step)
+
+            ref[key] = step
+            ref.move_to_end(key)
+            if len(ref) > cache.capacity:
+                ref.popitem(last=False)
         else:
-            _ = cache.get(key)
+            if key in ref:
+                ref.move_to_end(key)
+                ref_val: int | None = ref[key]
+            else:
+                ref_val = None
+            assert cache.get(key) == ref_val
 
         assert len(cache) <= cache.capacity
 
@@ -92,6 +112,7 @@ def test_randomized_invariants() -> None:
             assert len(forward) <= cache.capacity  # 防止链表成环导致死循环
             cur = cur.next
         assert cur is cache._tail
+        assert forward == list(reversed(ref.keys()))
 
         # 反向遍历：_tail -> _head
         backward: list[int] = []
