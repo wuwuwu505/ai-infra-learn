@@ -3,7 +3,7 @@ from collections import OrderedDict
 
 import pytest
 
-from week01.DAY01.lru_cache import LRUCache
+from week01.day01.lru_cache import LRUCache
 
 
 def test_basic_put_get_and_eviction() -> None:
