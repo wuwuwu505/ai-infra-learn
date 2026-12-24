@@ -18,6 +18,7 @@ dependencies = [
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.tuna.tsinghua.edu.cn/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "torch", version = "2.16.0", source = { registry = "https://mirrors.nju.edu.cn/pytorch/whl/cpu/" }, marker = "sys_platform == 'darwin'" },
     { name = "torch", version = "2.16.0+cpu", source = { registry = "https://mirrors.nju.edu.cn/pytorch/whl/cpu/" }, marker = "sys_platform != 'darwin'" },
+    { name = "typing-extensions" },
     { name = "uvicorn" },
 ]
 
@@ -32,6 +33,7 @@ requires-dist = [
     { name = "fastapi", specifier = ">=0.168.3" },
     { name = "numpy", specifier = ">=2.4.6" },
     { name = "torch", specifier = ">=2.16.0", index = "https://mirrors.nju.edu.cn/pytorch/whl/cpu/" },
+    { name = "typing-extensions", specifier = ">=4.16.0" },
     { name = "uvicorn", specifier = ">=0.58.0" },
 ]
 
