@@ -61,8 +61,6 @@ def run_processes(
     start_method: Literal["fork", "spawn"] = "spawn",
 ) -> float:
     _validate_num_workers(num_workers)
-    if start_method not in ["fork", "spawn"]:
-        raise ValueError("start_method must be 'fork' or 'spawn'")
     if start_method == "fork":
         ctx = mp.get_context("fork")
     elif start_method == "spawn":
